@@ -1,43 +1,110 @@
-# Node.js Project: Giphy GIF Server
-=====================================
+# Weather Web Server
 
-Project Description:
--------------------
+## Project Description
 
-This is a simple Node.js project that serves a GIF image from the Giphy API. The project utilizes EJS (Embedded JavaScript) templates to render an HTML page and displays a single GIF image.
+This is a weather web server built with Express.js that allows users to input a city name via a form on the homepage. The application fetches and displays the current temperature from the OpenWeatherMap API, handling errors for invalid inputs or API failures. The app includes basic static file serving for CSS.
 
-**Features**
+## Key Features
 
-* Serves a GIF image from the Giphy API
-* Uses EJS templates for rendering HTML pages
+- Weather data retrieval from OpenWeatherMap API
+- User input via form submission
+- Error handling for invalid inputs or API failures
+- Static file serving for CSS
 
-Installation Instructions:
--------------------------
+## File Structure
 
-1. Clone this repository: `git clone https://github.com/your-username/temp_repo.git`
-2. Install dependencies using npm: `npm install`
-3. Start the server: `node server.js`
+```
+temp_repo/
+├── public
+│   └── css
+│       └── style.css
+├── views
+│   └── index.ejs
+├── .gitignore
+├── giphy.gif
+├── package-lock.json
+├── package.json
+├── README.md
+└── server.js
+```
 
-**Note:** If you encounter any issues related to outdated package-lock.json files, run `npm audit fix` and then try running the server again.
+## Installation
 
-Usage Examples:
--------------
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/yourusername/temp_repo.git
+   cd temp_repo
+   ```
 
-1. Access the GIF image by visiting `http://localhost:3000/public/giphy.gif` in your web browser.
-2. You can customize the GIF image displayed by modifying the `server.js` file to fetch different images from the Giphy API.
+2. Install dependencies:
+   ```bash
+   npm install express ejs axios dotenv
+   ```
 
-Troubleshooting:
-----------------
+3. Set up environment variables:
+   Create a `.env` file in the root directory with your OpenWeatherMap API key:
+   ```
+   OPENWEATHER_API_KEY=your_api_key_here
+   ```
 
-* If you encounter any issues with the server, check the console logs for error messages.
-* Run `npm audit` to identify and fix potential vulnerabilities in your project's dependencies.
+## Configuration
 
-**Log Information:**
--------------------
+1. Ensure you have an OpenWeatherMap API key. You can get one by signing up at [OpenWeatherMap](https://home.openweathermap.com/).
 
-The execution logs provided indicate that the project was installed using npm. The log also warns about an ancient lockfile created by an old version of npm, which requires a one-time fix-up. Additionally, the log shows that there are 27 vulnerabilities in the project's dependencies, and recommends running `npm audit fix` to address these issues.
+2. Create a `.env` file with your API key:
+   ```
+   OPENWEATHER_API_KEY=your_api_key_here
+   ```
 
-**License:**
----------
+## Usage
 
-This project is licensed under the MIT License.
+1. Start the server:
+   ```bash
+   npm start
+   ```
+
+2. Open your browser to `http://localhost:3000` or `http://127.0.0.1:3000`
+
+3. Enter a city name in the form and submit to see the weather.
+
+## API Documentation
+
+### OpenWeatherMap API
+
+This application uses the OpenWeatherMap API to fetch weather data. The API endpoint used is:
+
+```
+https://api.openweathermap.org/data/2.5/weather?q={city name}&appid={API key}&units=metric
+```
+
+### Local API Endpoints
+
+- **GET /** - Serve the homepage with the weather form
+- **POST /** - Submit city name and display weather data
+- **Error handling for invalid inputs or API failures**
+
+## Testing
+
+1. Test valid city input:
+   - Enter a valid city name (e.g., "London")
+   - Verify weather data is displayed
+
+2. Test invalid city input:
+   - Enter a non-existent city name
+   - Verify appropriate error message is displayed
+
+## Troubleshooting
+
+If you encounter a "Cannot find module 'ejs'" error:
+
+```bash
+npm install ejs
+```
+
+## Contact
+
+For issues or questions, please contact the project maintainers.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

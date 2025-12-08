@@ -4,9 +4,11 @@ SandboxManager class for Docker container management and execution.
 """
 
 from pathlib import Path
-from typing import Optional, Literal
+from typing import Optional, Literal, Dict, Tuple, Any
 import docker
 from docker.errors import DockerException, BuildError, ContainerError, APIError
+import time
+import requests
 
 
 class SandboxManager:
@@ -313,6 +315,325 @@ CMD ["node", "index.js"]
                 except APIError:
                     # Container might already be removed
                     pass
+    
+    def run_application(
+        self,
+        image: docker.models.images.Image,
+        command: Optional[str] = None,
+        ports: Optional[Dict[str, int]] = None,
+        timeout: int = 30,
+        working_dir: str = "/app"
+    ) -> Tuple[str, int, Dict[str, Any]]:
+        """
+        Run the application in a container and capture runtime behavior.
+        
+        Args:
+            image: Docker Image object to run
+            command: Command to execute (None uses CMD from Dockerfile)
+            ports: Port mappings (e.g., {"5000/tcp": 5000} for Flask)
+            timeout: Maximum time to wait for application (seconds)
+            working_dir: Working directory inside container
+            
+        Returns:
+            Tuple of (logs, exit_code, runtime_info)
+            runtime_info contains: ports_checked, http_responses, startup_time, etc.
+        """
+        container: Optional[docker.models.containers.Container] = None
+        runtime_info = {
+            "ports_checked": [],
+            "http_responses": {},
+            "startup_time": None,
+            "app_type": "unknown",
+            "interactions": []
+        }
+        
+        try:
+            # Start container with port mappings if provided
+            container_kwargs = {
+                "image": image.id,
+                "detach": True,
+                "working_dir": working_dir,
+                "stdout": True,
+                "stderr": True,
+                "remove": False
+            }
+            
+            if ports:
+                container_kwargs["ports"] = ports
+            
+            if command:
+                container_kwargs["command"] = command
+            
+            container = self.client.containers.run(**container_kwargs)
+            
+            start_time = time.time()
+            runtime_info["startup_time"] = start_time
+            
+            # Wait a bit for app to start
+            time.sleep(2)
+            
+            # Check if container is still running (indicates long-running app like web server)
+            container.reload()
+            is_running = container.status == "running"
+            
+            # If running, try to interact with it
+            if is_running and ports:
+                runtime_info["app_type"] = "web_server"
+                # Try to make HTTP requests to common ports
+                for container_port, host_port in ports.items():
+                    port_num = container_port.split('/')[0]
+                    runtime_info["ports_checked"].append(int(port_num))
+                    
+                    # Try HTTP requests to root and common endpoints
+                    endpoints_to_try = ["/", "/health", "/api", "/status", "/index", "/home"]
+                    
+                    for protocol in ["http"]:  # Start with http only
+                        for host in ["localhost", "127.0.0.1"]:
+                            base_url = f"{protocol}://{host}:{host_port}"
+                            
+                            # Try root endpoint
+                            try:
+                                response = requests.get(base_url, timeout=3, allow_redirects=True)
+                                runtime_info["http_responses"][base_url] = {
+                                    "status_code": response.status_code,
+                                    "headers": dict(response.headers),
+                                    "content_length": len(response.content),
+                                    "content_preview": response.text[:1000],
+                                    "content_type": response.headers.get("Content-Type", "unknown")
+                                }
+                                runtime_info["interactions"].append(
+                                    f"HTTP GET {base_url} -> {response.status_code} ({len(response.content)} bytes)"
+                                )
+                                
+                                # If successful, try other endpoints
+                                if response.status_code == 200:
+                                    for endpoint in endpoints_to_try[1:]:  # Skip root
+                                        try:
+                                            url = f"{base_url}{endpoint}"
+                                            ep_response = requests.get(url, timeout=2, allow_redirects=True)
+                                            if ep_response.status_code != 404:
+                                                runtime_info["http_responses"][url] = {
+                                                    "status_code": ep_response.status_code,
+                                                    "content_preview": ep_response.text[:500]
+                                                }
+                                                runtime_info["interactions"].append(
+                                                    f"HTTP GET {url} -> {ep_response.status_code}"
+                                                )
+                                        except:
+                                            pass
+                            except (requests.exceptions.RequestException, Exception) as e:
+                                runtime_info["interactions"].append(
+                                    f"HTTP GET {base_url} -> Failed: {str(e)[:100]}"
+                                )
+            elif is_running:
+                # Long-running but no ports - might be a CLI or background service
+                runtime_info["app_type"] = "long_running"
+                # Try to get more info from logs
+                try:
+                    partial_logs = container.logs(stdout=True, stderr=True, tail=50).decode('utf-8', errors='replace')
+                    runtime_info["startup_logs"] = partial_logs
+                except:
+                    pass
+            
+            # Wait for container to finish or timeout
+            elapsed = 0
+            while elapsed < timeout and is_running:
+                time.sleep(1)
+                elapsed += 1
+                container.reload()
+                is_running = container.status == "running"
+            
+            # If still running, stop it
+            if is_running:
+                container.stop(timeout=5)
+                runtime_info["stopped_manually"] = True
+            
+            # Get exit code
+            container.reload()
+            exit_code = container.attrs.get('State', {}).get('ExitCode', 0)
+            
+            # Capture all logs
+            logs = container.logs(stdout=True, stderr=True).decode('utf-8', errors='replace')
+            
+            runtime_info["runtime_duration"] = time.time() - start_time
+            runtime_info["exit_code"] = exit_code
+            
+            return logs, exit_code, runtime_info
+            
+        except Exception as e:
+            if container:
+                try:
+                    container.stop(timeout=5)
+                    logs = container.logs(stdout=True, stderr=True).decode('utf-8', errors='replace')
+                    container.reload()
+                    exit_code = container.attrs.get('State', {}).get('ExitCode', 1)
+                    return logs, exit_code, runtime_info
+                except:
+                    pass
+            raise RuntimeError(f"Error running application: {e}") from e
+        finally:
+            if container:
+                try:
+                    container.remove(force=True)
+                except APIError:
+                    pass
+    
+    def detect_application_type(self, repo_path: Path) -> str:
+        """
+        Detect the type of application (web server, CLI, library, etc.).
+        
+        Args:
+            repo_path: Path to the repository
+            
+        Returns:
+            Application type: "web_server", "cli", "library", "unknown"
+        """
+        repo_path = Path(repo_path)
+        
+        # Check for web server indicators
+        web_indicators = [
+            "app.py", "server.py", "main.py", "index.js", "server.js",
+            "flask", "django", "express", "fastapi", "uvicorn", "gunicorn"
+        ]
+        
+        # Check file contents for web server keywords
+        for file_path in repo_path.rglob("*.py"):
+            if ".git" not in str(file_path):
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore').lower()
+                    if any(indicator in content for indicator in ["flask", "django", "fastapi", "app.run", "uvicorn", "gunicorn"]):
+                        return "web_server"
+                except:
+                    pass
+        
+        for file_path in repo_path.rglob("*.js"):
+            if ".git" not in str(file_path):
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore').lower()
+                    if any(indicator in content for indicator in ["express", "app.listen", "http.createServer", "koa", "hapi"]):
+                        return "web_server"
+                except:
+                    pass
+        
+        # Check package.json for start scripts
+        package_json = repo_path / "package.json"
+        if package_json.exists():
+            try:
+                import json
+                pkg = json.loads(package_json.read_text())
+                scripts = pkg.get("scripts", {})
+                if any("start" in k.lower() or "server" in k.lower() for k in scripts.keys()):
+                    return "web_server"
+            except:
+                pass
+        
+        # Check for CLI indicators
+        cli_indicators = ["argparse", "click", "sys.argv", "commander", "yargs"]
+        for file_path in repo_path.rglob("*.py"):
+            if ".git" not in str(file_path):
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore').lower()
+                    if any(indicator in content for indicator in cli_indicators):
+                        return "cli"
+                except:
+                    pass
+        
+        # Default to unknown
+        return "unknown"
+    
+    def run_application_background(
+        self,
+        image: docker.models.images.Image,
+        ports: Optional[Dict[str, int]] = None,
+        working_dir: str = "/app"
+    ) -> docker.models.containers.Container:
+        """
+        Run the application in the background and return the container.
+        Useful for keeping the app running while performing interactions.
+        
+        Args:
+            image: Docker Image object to run
+            ports: Port mappings
+            working_dir: Working directory inside container
+            
+        Returns:
+            Running Docker Container object
+        """
+        container_kwargs = {
+            "image": image.id,
+            "detach": True,
+            "working_dir": working_dir,
+            "stdout": True,
+            "stderr": True,
+            "remove": False
+        }
+        
+        if ports:
+            container_kwargs["ports"] = ports
+        
+        container = self.client.containers.run(**container_kwargs)
+        
+        # Wait a moment for app to start
+        import time
+        time.sleep(3)
+        
+        return container
+    
+    def get_application_ports(self, repo_path: Path, language: str) -> Optional[Dict[str, int]]:
+        """
+        Detect common ports the application might use.
+        
+        Args:
+            repo_path: Path to the repository
+            language: Project language
+            
+        Returns:
+            Dictionary of port mappings or None
+        """
+        repo_path = Path(repo_path)
+        ports = {}
+        
+        # Common default ports
+        default_ports = {
+            "python": [5000, 8000, 8080, 3000],
+            "node": [3000, 5000, 8000, 8080]
+        }
+        
+        # Try to detect port from code
+        for file_path in repo_path.rglob("*.py"):
+            if ".git" not in str(file_path):
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore')
+                    import re
+                    # Look for port assignments
+                    port_matches = re.findall(r'port\s*[=:]\s*(\d+)', content, re.IGNORECASE)
+                    if port_matches:
+                        port = int(port_matches[0])
+                        ports[f"{port}/tcp"] = port
+                        return ports
+                except:
+                    pass
+        
+        for file_path in repo_path.rglob("*.js"):
+            if ".git" not in str(file_path):
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore')
+                    import re
+                    port_matches = re.findall(r'listen\s*\([^,]*,\s*(\d+)', content, re.IGNORECASE)
+                    if port_matches:
+                        port = int(port_matches[0])
+                        ports[f"{port}/tcp"] = port
+                        return ports
+                except:
+                    pass
+        
+        # Use default ports if nothing detected
+        if language in default_ports:
+            for port in default_ports[language]:
+                ports[f"{port}/tcp"] = port
+                return ports  # Return first port mapping
+        
+        return None
     
     def remove_image(self, image_tag: str) -> None:
         """

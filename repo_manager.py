@@ -275,6 +275,66 @@ class RepoManager:
         
         return "unknown"
     
+    def get_code_samples(self, max_chars: int = 5000) -> str:
+        """
+        Extract code samples from main files in the repository.
+        
+        Args:
+            max_chars: Maximum number of characters to extract
+            
+        Returns:
+            String containing code samples from main files
+        """
+        if self.repo_path is None or not self.repo_path.exists():
+            raise RuntimeError("No repository cloned. Call clone_repo() first.")
+        
+        code_samples = []
+        total_chars = 0
+        
+        # Priority order for files to read
+        priority_files = [
+            "main.py", "app.py", "server.py", "index.js", "server.js",
+            "app.js", "index.py", "run.py", "__main__.py"
+        ]
+        
+        # First, try priority files
+        for filename in priority_files:
+            file_path = self.repo_path / filename
+            if file_path.exists() and file_path.is_file():
+                try:
+                    content = file_path.read_text(encoding='utf-8', errors='ignore')
+                    code_samples.append(f"=== {filename} ===\n{content}\n\n")
+                    total_chars += len(content)
+                    if total_chars >= max_chars:
+                        break
+                except Exception:
+                    pass
+        
+        # If we haven't reached max, look for other Python/JS files in root
+        if total_chars < max_chars:
+            try:
+                for file_path in self.repo_path.iterdir():
+                    if file_path.is_file() and ".git" not in str(file_path):
+                        ext = file_path.suffix.lower()
+                        if ext in [".py", ".js", ".ts", ".jsx", ".tsx"]:
+                            if file_path.name not in [f.name for f in self.repo_path.glob("*") if f.name in priority_files]:
+                                try:
+                                    content = file_path.read_text(encoding='utf-8', errors='ignore')
+                                    if len(content) + total_chars <= max_chars:
+                                        code_samples.append(f"=== {file_path.name} ===\n{content}\n\n")
+                                        total_chars += len(content)
+                                    else:
+                                        # Add partial content
+                                        remaining = max_chars - total_chars
+                                        code_samples.append(f"=== {file_path.name} (partial) ===\n{content[:remaining]}\n\n")
+                                        break
+                                except Exception:
+                                    pass
+            except Exception:
+                pass
+        
+        return "".join(code_samples)
+    
     def cleanup(self) -> None:
         """
         Clean up the temporary repository directory.

@@ -349,12 +349,12 @@
             align-items: center;
             position: relative;
             z-index: 1;
-            max-width: 200px;
+            max-width: 160px;
         }
 
         .step-circle {
-            width: 120px;
-            height: 120px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
             background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
             border: 4px solid #d1d5db;
@@ -432,7 +432,7 @@
         }
 
         .step-icon {
-            font-size: 2.5rem;
+            font-size: 2rem;
             transition: all 0.3s;
         }
 
@@ -479,12 +479,13 @@
         }
 
         .step-title {
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--text-secondary);
             text-align: center;
             margin-top: 12px;
             transition: all 0.3s;
+            line-height: 1.3;
         }
 
         .step.active .step-title {
@@ -645,6 +646,272 @@
         }
 
         /* README Section */
+        /* Analysis Section */
+        .analysis-section {
+            margin-top: 50px;
+            margin-bottom: 50px;
+        }
+
+        .analysis-container {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-block {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+            border-radius: 16px;
+            border-left: 5px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .analysis-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-block.overall-flow {
+            border-left-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.working {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.broken {
+            border-left-color: #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.root-causes {
+            border-left-color: #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.improvements {
+            border-left-color: #8b5cf6;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.notes {
+            border-left-color: #06b6d4;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-block.recommendations {
+            border-left-color: #ec4899;
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.05) 0%, #ffffff 100%);
+        }
+
+        .analysis-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .analysis-title-icon {
+            font-size: 1.8rem;
+        }
+
+        .analysis-content {
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .analysis-content p {
+            margin-bottom: 12px;
+        }
+
+        .analysis-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .analysis-list li {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 10px;
+            border-left: 3px solid;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .analysis-list li:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .analysis-list.working-list li {
+            border-left-color: #10b981;
+        }
+
+        .analysis-list.broken-list li {
+            border-left-color: #ef4444;
+        }
+
+        .analysis-list.notes-list li {
+            border-left-color: #06b6d4;
+        }
+
+        .root-cause-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .root-cause-item h4 {
+            color: #f59e0b;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .root-cause-item .symptoms {
+            margin: 12px 0;
+            padding-left: 20px;
+        }
+
+        .root-cause-item .symptoms li {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .root-cause-item .cause {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .root-cause-item .evidence {
+            margin-top: 8px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .improvement-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .improvement-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .priority-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .priority-badge.high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-badge.medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .priority-badge.low {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .category-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #f3f4f6;
+            color: var(--text-secondary);
+        }
+
+        .improvement-item h4 {
+            color: #8b5cf6;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .improvement-item .solution {
+            margin: 12px 0;
+            padding: 12px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            border-left: 3px solid #06b6d4;
+        }
+
+        .improvement-item .impact {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .recommendation-item {
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #ec4899;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .recommendation-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendation-number {
+            background: var(--secondary-gradient);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .recommendation-text {
+            flex: 1;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
         .readme-section {
             margin-top: 50px;
         }
@@ -937,15 +1204,29 @@
                         </div>
                         <div class="step" id="step4">
                             <div class="step-circle">
-                                <span class="step-icon">🤖</span>
+                                <span class="step-icon">🚀</span>
                                 <div class="step-number">4</div>
                             </div>
-                            <div class="step-title">Generate README</div>
+                            <div class="step-title">Run Application</div>
                         </div>
                         <div class="step" id="step5">
                             <div class="step-circle">
-                                <span class="step-icon">💾</span>
+                                <span class="step-icon">🧠</span>
                                 <div class="step-number">5</div>
+                            </div>
+                            <div class="step-title">AI User Interactions</div>
+                        </div>
+                        <div class="step" id="step6">
+                            <div class="step-circle">
+                                <span class="step-icon">🤖</span>
+                                <div class="step-number">6</div>
+                            </div>
+                            <div class="step-title">Generate README</div>
+                        </div>
+                        <div class="step" id="step7">
+                            <div class="step-circle">
+                                <span class="step-icon">💾</span>
+                                <div class="step-number">7</div>
                             </div>
                             <div class="step-title">Save README</div>
                         </div>
@@ -959,6 +1240,16 @@
                     <div class="empty-state">
                         <div class="empty-state-icon">📋</div>
                         <div>Logs will appear here as processing begins...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section hidden" id="analysisSection">
+                <h2 class="section-title">📊 Comprehensive Application Analysis</h2>
+                <div class="analysis-container" id="analysisContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div>Analysis will appear here after AI processing...</div>
                     </div>
                 </div>
             </div>
@@ -1026,10 +1317,33 @@
 
             document.getElementById('progressSection').classList.remove('hidden');
             document.getElementById('logsSection').classList.remove('hidden');
+            document.getElementById('analysisSection').classList.add('hidden');
             document.getElementById('readmeSection').classList.add('hidden');
 
             resetSteps();
             clearLogs();
+            // Reset analysis
+            currentAnalysis = {
+                overall_flow: null,
+                working_features: [],
+                broken_features: [],
+                root_causes: [],
+                suggested_improvements: [],
+                architecture_notes: [],
+                recommendations: []
+            };
+            analysisState = {
+                inFlow: false,
+                inWorking: false,
+                inBroken: false,
+                inRootCauses: false,
+                inImprovements: false,
+                inNotes: false,
+                inRecommendations: false,
+                currentCause: null,
+                currentImprovement: null,
+                flowLines: []
+            };
 
             fetch('/api/process', {
                 method: 'POST',
@@ -1097,6 +1411,8 @@
 
                 if (data.message) {
                     addLog(data.message, data.status || 'info', data.step);
+                    // Try to parse analysis from log messages
+                    parseAnalysisFromLogs(data.message);
                 }
             };
 
@@ -1192,7 +1508,7 @@
         }
 
         function resetSteps() {
-            for (let i = 1; i <= 5; i++) {
+            for (let i = 1; i <= 7; i++) {
                 const step = document.getElementById(`step${i}`);
                 step.classList.remove('active', 'completed', 'error');
             }
@@ -1202,6 +1518,372 @@
         function clearLogs() {
             const logsContainer = document.getElementById('logsContainer');
             logsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>Logs will appear here as processing begins...</div></div>';
+            
+            const analysisContainer = document.getElementById('analysisContainer');
+            analysisContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div>Analysis will appear here after AI processing...</div></div>';
+        }
+
+        let currentAnalysis = {
+            overall_flow: null,
+            working_features: [],
+            broken_features: [],
+            root_causes: [],
+            suggested_improvements: [],
+            architecture_notes: [],
+            recommendations: []
+        };
+
+        let analysisState = {
+            inFlow: false,
+            inWorking: false,
+            inBroken: false,
+            inRootCauses: false,
+            inImprovements: false,
+            inNotes: false,
+            inRecommendations: false,
+            currentCause: null,
+            currentImprovement: null,
+            flowLines: []
+        };
+
+        function parseAnalysisFromLogs(message) {
+            const msg = message.trim();
+            
+            // Detect when comprehensive analysis starts
+            if (msg.includes('COMPREHENSIVE APPLICATION ANALYSIS') || 
+                msg.includes('📊 COMPREHENSIVE APPLICATION ANALYSIS')) {
+                document.getElementById('analysisSection').classList.remove('hidden');
+                return;
+            }
+
+            // Reset states when we see section headers
+            if (msg.includes('Overall Application Flow:')) {
+                analysisState.inFlow = true;
+                analysisState.inWorking = false;
+                analysisState.inBroken = false;
+                analysisState.inRootCauses = false;
+                analysisState.inImprovements = false;
+                analysisState.inNotes = false;
+                analysisState.inRecommendations = false;
+                analysisState.flowLines = [];
+                return;
+            }
+
+            if (msg.includes('Working Features:')) {
+                analysisState.inFlow = false;
+                analysisState.inWorking = true;
+                analysisState.inBroken = false;
+                return;
+            }
+
+            if (msg.includes('Broken Features:')) {
+                analysisState.inWorking = false;
+                analysisState.inBroken = true;
+                return;
+            }
+
+            if (msg.includes('Root Cause Analysis:')) {
+                analysisState.inBroken = false;
+                analysisState.inRootCauses = true;
+                if (analysisState.currentCause) {
+                    currentAnalysis.root_causes.push(analysisState.currentCause);
+                    analysisState.currentCause = null;
+                }
+                return;
+            }
+
+            if (msg.includes('Suggested Improvements:')) {
+                analysisState.inRootCauses = false;
+                analysisState.inImprovements = true;
+                if (analysisState.currentImprovement) {
+                    currentAnalysis.suggested_improvements.push(analysisState.currentImprovement);
+                    analysisState.currentImprovement = null;
+                }
+                return;
+            }
+
+            if (msg.includes('Architecture Notes:')) {
+                analysisState.inImprovements = false;
+                analysisState.inNotes = true;
+                return;
+            }
+
+            if (msg.includes('Prioritized Recommendations:')) {
+                analysisState.inNotes = false;
+                analysisState.inRecommendations = true;
+                return;
+            }
+
+            // Skip separators and empty lines
+            if (msg === '' || msg === '='.repeat(60) || msg === '-'.repeat(60)) {
+                return;
+            }
+
+            // Parse based on current state
+            if (analysisState.inFlow && !msg.includes('Working Features')) {
+                analysisState.flowLines.push(msg);
+                currentAnalysis.overall_flow = analysisState.flowLines.join(' ');
+                updateAnalysisDisplay();
+            } else if (analysisState.inWorking && msg.startsWith('✓')) {
+                const feature = msg.replace(/^\s*✓\s*/, '').trim();
+                if (feature && !currentAnalysis.working_features.includes(feature)) {
+                    currentAnalysis.working_features.push(feature);
+                    updateAnalysisDisplay();
+                }
+            } else if (analysisState.inBroken && msg.startsWith('✗')) {
+                const feature = msg.replace(/^\s*✗\s*/, '').trim();
+                if (feature && !currentAnalysis.broken_features.includes(feature)) {
+                    currentAnalysis.broken_features.push(feature);
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse working features - single line with ✓
+            if (message.includes('✓') && message.includes('Working Features')) {
+                // This is the header, next messages will be features
+                return;
+            }
+            if (message.trim().startsWith('✓') && !message.includes('Working Features') && !message.includes('Broken Features')) {
+                const feature = message.replace(/^\s*✓\s*/, '').trim();
+                if (feature && !currentAnalysis.working_features.includes(feature)) {
+                    currentAnalysis.working_features.push(feature);
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse broken features - single line with ✗
+            if (message.trim().startsWith('✗') && !message.includes('Broken Features') && !message.includes('Root Cause')) {
+                const feature = message.replace(/^\s*✗\s*/, '').trim();
+                if (feature && !currentAnalysis.broken_features.includes(feature)) {
+                    currentAnalysis.broken_features.push(feature);
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse root causes
+            if (analysisState.inRootCauses) {
+                if (msg.match(/^\s*\[\d+\]\s*Issue:/)) {
+                    if (analysisState.currentCause) {
+                        currentAnalysis.root_causes.push(analysisState.currentCause);
+                    }
+                    const issueMatch = msg.match(/Issue:\s*(.+)/);
+                    analysisState.currentCause = {
+                        issue: issueMatch ? issueMatch[1] : 'Unknown',
+                        symptoms: [],
+                        likely_cause: '',
+                        evidence: ''
+                    };
+                } else if (analysisState.currentCause) {
+                    if (msg.includes('Symptoms:')) {
+                        const symptoms = msg.split('Symptoms:')[1]?.split(',').map(s => s.trim()).filter(s => s);
+                        if (symptoms) analysisState.currentCause.symptoms = symptoms;
+                    } else if (msg.includes('Likely Cause:')) {
+                        analysisState.currentCause.likely_cause = msg.split('Likely Cause:')[1]?.trim() || '';
+                    } else if (msg.includes('Evidence:')) {
+                        analysisState.currentCause.evidence = msg.split('Evidence:')[1]?.trim() || '';
+                    }
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse improvements
+            if (analysisState.inImprovements) {
+                if (msg.match(/^\s*\[\d+\]\s*\[(HIGH|MEDIUM|LOW)\]/)) {
+                    if (analysisState.currentImprovement) {
+                        currentAnalysis.suggested_improvements.push(analysisState.currentImprovement);
+                    }
+                    const priorityMatch = msg.match(/\[(HIGH|MEDIUM|LOW)\]/);
+                    const issueMatch = msg.match(/\]\s*(.+?)(?:\s+Category:|$)/);
+                    analysisState.currentImprovement = {
+                        priority: priorityMatch ? priorityMatch[1].toLowerCase() : 'medium',
+                        category: '',
+                        issue: issueMatch ? issueMatch[1].trim() : '',
+                        solution: '',
+                        impact: ''
+                    };
+                } else if (analysisState.currentImprovement) {
+                    if (msg.includes('Category:')) {
+                        analysisState.currentImprovement.category = msg.split('Category:')[1]?.trim() || '';
+                    } else if (msg.includes('Solution:')) {
+                        analysisState.currentImprovement.solution = msg.split('Solution:')[1]?.trim() || '';
+                    } else if (msg.includes('Impact:')) {
+                        analysisState.currentImprovement.impact = msg.split('Impact:')[1]?.trim() || '';
+                    }
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse recommendations
+            if (analysisState.inRecommendations && msg.match(/^\s*\d+\./)) {
+                const rec = msg.replace(/^\s*\d+\.\s*/, '').trim();
+                if (rec && !currentAnalysis.recommendations.includes(rec)) {
+                    currentAnalysis.recommendations.push(rec);
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Parse architecture notes
+            if (analysisState.inNotes && msg.includes('•')) {
+                const note = msg.replace(/^\s*•\s*/, '').trim();
+                if (note && !currentAnalysis.architecture_notes.includes(note)) {
+                    currentAnalysis.architecture_notes.push(note);
+                    updateAnalysisDisplay();
+                }
+            }
+
+            // Finalize any pending items when analysis completes
+            if (msg.includes('Comprehensive analysis completed') || msg.includes('✓ Comprehensive analysis completed')) {
+                if (analysisState.currentCause) {
+                    currentAnalysis.root_causes.push(analysisState.currentCause);
+                    analysisState.currentCause = null;
+                }
+                if (analysisState.currentImprovement) {
+                    currentAnalysis.suggested_improvements.push(analysisState.currentImprovement);
+                    analysisState.currentImprovement = null;
+                }
+                updateAnalysisDisplay();
+            }
+        }
+
+        function updateAnalysisDisplay() {
+            const container = document.getElementById('analysisContainer');
+            let html = '';
+
+            // Overall Flow
+            if (currentAnalysis.overall_flow) {
+                html += `
+                    <div class="analysis-block overall-flow">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">🔍</span>
+                            <span>Overall Application Flow</span>
+                        </div>
+                        <div class="analysis-content">
+                            <p>${escapeHtml(currentAnalysis.overall_flow)}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Working Features
+            if (currentAnalysis.working_features.length > 0) {
+                html += `
+                    <div class="analysis-block working">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">✅</span>
+                            <span>Working Features (${currentAnalysis.working_features.length})</span>
+                        </div>
+                        <ul class="analysis-list working-list">
+                            ${currentAnalysis.working_features.map(f => `<li>✓ ${escapeHtml(f)}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Broken Features
+            if (currentAnalysis.broken_features.length > 0) {
+                html += `
+                    <div class="analysis-block broken">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">❌</span>
+                            <span>Broken Features (${currentAnalysis.broken_features.length})</span>
+                        </div>
+                        <ul class="analysis-list broken-list">
+                            ${currentAnalysis.broken_features.map(f => `<li>✗ ${escapeHtml(f)}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Root Causes
+            if (currentAnalysis.root_causes.length > 0) {
+                html += `
+                    <div class="analysis-block root-causes">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">🔎</span>
+                            <span>Root Cause Analysis (${currentAnalysis.root_causes.length})</span>
+                        </div>
+                        ${currentAnalysis.root_causes.map(cause => `
+                            <div class="root-cause-item">
+                                <h4>${escapeHtml(cause.issue || 'Unknown Issue')}</h4>
+                                ${cause.symptoms && cause.symptoms.length > 0 ? `
+                                    <div class="symptoms">
+                                        <strong>Symptoms:</strong>
+                                        <ul>
+                                            ${cause.symptoms.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                ` : ''}
+                                ${cause.likely_cause ? `<div class="cause"><strong>Likely Cause:</strong> ${escapeHtml(cause.likely_cause)}</div>` : ''}
+                                ${cause.evidence ? `<div class="evidence"><strong>Evidence:</strong> ${escapeHtml(cause.evidence)}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Suggested Improvements
+            if (currentAnalysis.suggested_improvements.length > 0) {
+                html += `
+                    <div class="analysis-block improvements">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">💡</span>
+                            <span>Suggested Improvements (${currentAnalysis.suggested_improvements.length})</span>
+                        </div>
+                        ${currentAnalysis.suggested_improvements.map(imp => `
+                            <div class="improvement-item">
+                                <div class="improvement-header">
+                                    <span class="priority-badge ${imp.priority || 'medium'}">${(imp.priority || 'medium').toUpperCase()}</span>
+                                    ${imp.category ? `<span class="category-badge">${escapeHtml(imp.category)}</span>` : ''}
+                                </div>
+                                <h4>${escapeHtml(imp.issue || 'Unknown Issue')}</h4>
+                                ${imp.solution ? `<div class="solution"><strong>Solution:</strong> ${escapeHtml(imp.solution)}</div>` : ''}
+                                ${imp.impact ? `<div class="impact"><strong>Impact:</strong> ${escapeHtml(imp.impact)}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // Architecture Notes
+            if (currentAnalysis.architecture_notes.length > 0) {
+                html += `
+                    <div class="analysis-block notes">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">📝</span>
+                            <span>Architecture Notes (${currentAnalysis.architecture_notes.length})</span>
+                        </div>
+                        <ul class="analysis-list notes-list">
+                            ${currentAnalysis.architecture_notes.map(note => `<li>• ${escapeHtml(note)}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Recommendations
+            if (currentAnalysis.recommendations.length > 0) {
+                html += `
+                    <div class="analysis-block recommendations">
+                        <div class="analysis-title">
+                            <span class="analysis-title-icon">🎯</span>
+                            <span>Prioritized Recommendations (${currentAnalysis.recommendations.length})</span>
+                        </div>
+                        ${currentAnalysis.recommendations.map((rec, idx) => `
+                            <div class="recommendation-item">
+                                <div class="recommendation-number">${idx + 1}</div>
+                                <div class="recommendation-text">${escapeHtml(rec)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            if (html) {
+                container.innerHTML = html;
+                // Scroll to analysis section when it's updated
+                setTimeout(() => {
+                    document.getElementById('analysisSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
         }
 
         function displayReadme(readmeContent) {

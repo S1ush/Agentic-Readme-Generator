@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Readme Agent | AI-Powered README Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-bg: #0a0e27;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--dark-bg);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated particle background - Optimized */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.2), transparent);
+            will-change: transform, opacity;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate3d(0, 0, 0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate3d(var(--tx), var(--ty), 0) scale(1);
+                opacity: 0;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(245, 87, 108, 0.08) 0%, transparent 50%);
+            z-index: 0;
+            /* Removed animation for better performance */
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header - Optimized */
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 60px 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeInDown 0.6s ease;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.08) 0%, transparent 70%);
+            /* Removed rotation animation for better performance */
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -30px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: floatIcon 4s ease-in-out infinite;
+            will-change: transform;
+            /* Removed filter for better performance */
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -12px, 0); }
+        }
+
+        .header h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            letter-spacing: -0.03em;
+            text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        /* Content - Optimized */
+        .content {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.6s ease 0.2s both;
+            will-change: transform, opacity;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 30px, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        /* Input section */
+        .input-section {
+            margin-bottom: 50px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 22px 28px;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 17px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15), 0 6px 20px rgba(102, 126, 234, 0.2);
+            transform: translate3d(0, -2px, 0);
+        }
+
+        .btn {
+            padding: 22px 48px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 17px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            will-change: transform;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate3d(-50%, -50%, 0);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:hover:not(:disabled)::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.45);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Circular Progress Steps */
+        .progress-section {
+            margin-bottom: 50px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 6px;
+            height: 32px;
+            background: var(--primary-gradient);
+            border-radius: 3px;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .steps-container {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .steps-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .steps-timeline::before {
+            content: '';
+            position: absolute;
+            top: 60px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: linear-gradient(to right, #e5e7eb, #d1d5db, #e5e7eb);
+            border-radius: 2px;
+            z-index: 0;
+            transition: all 0.6s ease;
+        }
+
+        .steps-timeline.active::before {
+            background: var(--primary-gradient);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            max-width: 200px;
+        }
+
+        .step-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border: 4px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            will-change: transform;
+        }
+
+        .step-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary-gradient);
+            border-color: #667eea;
+            transform: scale3d(1.12, 1.12, 1);
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.5), 0 6px 20px rgba(102, 126, 234, 0.3);
+            /* Simplified pulse - removed infinite animation */
+        }
+
+        .step.active .step-circle::before {
+            border-color: rgba(102, 126, 234, 0.25);
+            transform: scale3d(1.25, 1.25, 1);
+        }
+
+        .step.completed .step-circle {
+            background: var(--success-gradient);
+            border-color: #4facfe;
+            transform: scale3d(1.08, 1.08, 1);
+            box-shadow: 0 0 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .step.completed .step-circle::after {
+            content: '✓';
+            position: absolute;
+            font-size: 3rem;
+            color: white;
+            font-weight: 900;
+            animation: checkmark 0.5s ease;
+        }
+
+        @keyframes checkmark {
+            0% {
+                transform: scale3d(0, 0, 1) rotate(-45deg);
+            }
+            50% {
+                transform: scale3d(1.15, 1.15, 1) rotate(0deg);
+            }
+            100% {
+                transform: scale3d(1, 1, 1) rotate(0deg);
+            }
+        }
+
+        .step.error .step-circle {
+            background: linear-gradient(135deg, #fee 0%, #fcc 100%);
+            border-color: #f5576c;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            25% { transform: translate3d(-10px, 0, 0); }
+            75% { transform: translate3d(10px, 0, 0); }
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-icon {
+            color: white;
+            animation: bounce 2s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -8px, 0); }
+        }
+
+        .step-number {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #667eea;
+            border: 3px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s;
+        }
+
+        .step.active .step-number {
+            background: #667eea;
+            color: white;
+            transform: scale3d(1.15, 1.15, 1);
+        }
+
+        .step.completed .step-number {
+            background: #4facfe;
+            border-color: #4facfe;
+            color: white;
+        }
+
+        .step-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-title {
+            color: #667eea;
+            font-weight: 800;
+            transform: scale3d(1.03, 1.03, 1);
+        }
+
+        .step.completed .step-title {
+            color: #4facfe;
+        }
+
+        /* Enhanced Logs Section */
+        .logs-section {
+            margin-bottom: 50px;
+        }
+
+        .logs-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e4e4e7;
+            padding: 30px;
+            border-radius: 24px;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.9;
+            box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.4), 0 8px 32px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .logs-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(to bottom, rgba(26, 26, 46, 0.9), transparent);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .logs-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .logs-container::-webkit-scrollbar-track {
+            background: #0f1419;
+            border-radius: 5px;
+        }
+
+        .logs-container::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 5px;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .logs-container::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gradient);
+        }
+
+        .log-entry {
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            border-left: 4px solid transparent;
+            padding-left: 20px;
+            border-radius: 8px;
+            transition: transform 0.2s ease, background 0.2s ease;
+            animation: slideInLeft 0.3s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            will-change: transform;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translate3d(-20px, 0, 0);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        .log-entry::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            border-radius: 4px 0 0 4px;
+            transition: all 0.3s;
+        }
+
+        .log-entry:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translate3d(3px, 0, 0);
+        }
+
+        .log-entry.info {
+            border-left-color: #3b82f6;
+        }
+
+        .log-entry.info::before {
+            background: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .log-entry.success {
+            border-left-color: #10b981;
+        }
+
+        .log-entry.success::before {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .log-entry.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .log-entry.warning::before {
+            background: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .log-entry.error {
+            border-left-color: #ef4444;
+        }
+
+        .log-entry.error::before {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .log-entry.log {
+            border-left-color: #6b7280;
+        }
+
+        .log-entry.log::before {
+            background: #6b7280;
+        }
+
+        .log-icon {
+            display: inline-block;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        .log-time {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85em;
+            margin-right: 12px;
+        }
+
+        /* README Section */
+        .readme-section {
+            margin-top: 50px;
+        }
+
+        .readme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .readme-container {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 40px;
+            max-height: 800px;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .readme-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .readme-container::-webkit-scrollbar-track {
+            background: #f9fafb;
+            border-radius: 5px;
+        }
+
+        .readme-container::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 5px;
+        }
+
+        .readme-content {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.9;
+            color: var(--text-primary);
+        }
+
+        .readme-content h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #e5e7eb;
+        }
+
+        .readme-content h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #764ba2;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        .readme-content h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 32px;
+            margin-bottom: 16px;
+        }
+
+        .readme-content code {
+            background: #f3f4f6;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #e11d48;
+        }
+
+        .readme-content pre {
+            background: #1a1a2e;
+            color: #e4e4e7;
+            padding: 24px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 24px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .readme-content pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        .copy-btn {
+            padding: 14px 28px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.5);
+        }
+
+        .copy-btn.copied {
+            background: var(--success-gradient);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            opacity: 0.4;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .spinner-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 30px;
+        }
+
+        .spinner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: #667eea;
+            border-right-color: #764ba2;
+            animation: spin 1.2s linear infinite;
+        }
+
+        .spinner::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-bottom-color: #f5576c;
+            border-left-color: #f093fb;
+            animation: spinReverse 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            to { transform: translate(-50%, -50%) rotate(-360deg); }
+        }
+
+        .loading p {
+            color: #667eea;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .steps-timeline {
+                flex-direction: column;
+                align-items: center;
+                gap: 40px;
+            }
+
+            .steps-timeline::before {
+                display: none;
+            }
+
+            .step {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .content {
+                padding: 30px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .readme-header {
+                flex-direction: column;
+            }
+
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="icon">🚀</div>
+                <h1>Auto-Readme Agent</h1>
+                <p>Transform any GitHub repository into a beautifully documented project with AI-powered README generation</p>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="githubUrl" 
+                            placeholder="Enter GitHub repository URL (e.g., https://github.com/user/repo)"
+                            value=""
+                        >
+                    </div>
+                    <button class="btn" id="processBtn" onclick="processRepo()">
+                        <span class="btn-text">Generate README</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress-section hidden" id="progressSection">
+                <h2 class="section-title">Processing Pipeline</h2>
+                <div class="steps-container">
+                    <div class="steps-timeline" id="stepsTimeline">
+                        <div class="step" id="step1">
+                            <div class="step-circle">
+                                <span class="step-icon">📥</span>
+                                <div class="step-number">1</div>
+                            </div>
+                            <div class="step-title">Clone & Analyze</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-circle">
+                                <span class="step-icon">🐳</span>
+                                <div class="step-number">2</div>
+                            </div>
+                            <div class="step-title">Build Docker</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-circle">
+                                <span class="step-icon">📦</span>
+                                <div class="step-number">3</div>
+                            </div>
+                            <div class="step-title">Install Dependencies</div>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-circle">
+                                <span class="step-icon">🤖</span>
+                                <div class="step-number">4</div>
+                            </div>
+                            <div class="step-title">Generate README</div>
+                        </div>
+                        <div class="step" id="step5">
+                            <div class="step-circle">
+                                <span class="step-icon">💾</span>
+                                <div class="step-number">5</div>
+                            </div>
+                            <div class="step-title">Save README</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="logs-section hidden" id="logsSection">
+                <h2 class="section-title">Live Processing Logs</h2>
+                <div class="logs-container" id="logsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div>Logs will appear here as processing begins...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="readme-section hidden" id="readmeSection">
+                <div class="readme-header">
+                    <h2 class="section-title">Generated README.md</h2>
+                    <button class="copy-btn" id="copyBtn" onclick="copyReadme()">
+                        <span>📋</span>
+                        <span>Copy to Clipboard</span>
+                    </button>
+                </div>
+                <div class="readme-container">
+                    <div class="readme-content" id="readmeContent">
+                        <div class="loading">
+                            <div class="spinner-container">
+                                <div class="spinner"></div>
+                            </div>
+                            <p>Generating your README...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = null;
+        let eventSource = null;
+
+        // Create animated particles - Optimized (reduced count)
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 12; // Reduced from 30 to 12 for better performance
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 80 + 40; // Smaller particles
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.setProperty('--tx', (Math.random() * 150 - 75) + 'px');
+                particle.style.setProperty('--ty', (Math.random() * 150 - 75) + 'px');
+                particle.style.animationDelay = Math.random() * 25 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        function processRepo() {
+            const urlInput = document.getElementById('githubUrl');
+            const githubUrl = urlInput.value.trim();
+            const processBtn = document.getElementById('processBtn');
+
+            if (!githubUrl) {
+                showNotification('Please enter a GitHub repository URL', 'warning');
+                return;
+            }
+
+            processBtn.disabled = true;
+            processBtn.querySelector('.btn-text').textContent = 'Processing...';
+
+            document.getElementById('progressSection').classList.remove('hidden');
+            document.getElementById('logsSection').classList.remove('hidden');
+            document.getElementById('readmeSection').classList.add('hidden');
+
+            resetSteps();
+            clearLogs();
+
+            fetch('/api/process', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ github_url: githubUrl })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showNotification('Error: ' + data.error, 'error');
+                    processBtn.disabled = false;
+                    processBtn.querySelector('.btn-text').textContent = 'Generate README';
+                    return;
+                }
+
+                currentSessionId = data.session_id;
+                startStreaming();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to start processing: ' + error.message, 'error');
+                processBtn.disabled = false;
+                processBtn.querySelector('.btn-text').textContent = 'Generate README';
+            });
+        }
+
+        function startStreaming() {
+            if (!currentSessionId) return;
+
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            eventSource = new EventSource(`/api/stream/${currentSessionId}`);
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'complete') {
+                    eventSource.close();
+                    document.getElementById('processBtn').disabled = false;
+                    document.getElementById('processBtn').querySelector('.btn-text').textContent = 'Generate README';
+                    
+                    if (data.readme) {
+                        displayReadme(data.readme);
+                        showNotification('README generated successfully!', 'success');
+                    }
+                    return;
+                }
+
+                if (data.type === 'error') {
+                    eventSource.close();
+                    addLog(data.message, 'error');
+                    document.getElementById('processBtn').disabled = false;
+                    document.getElementById('processBtn').querySelector('.btn-text').textContent = 'Generate README';
+                    showNotification('Error: ' + data.message, 'error');
+                    return;
+                }
+
+                if (data.type === 'keepalive') {
+                    return;
+                }
+
+                if (data.message) {
+                    addLog(data.message, data.status || 'info', data.step);
+                }
+            };
+
+            eventSource.onerror = function(error) {
+                console.error('SSE Error:', error);
+                setTimeout(() => {
+                    if (eventSource.readyState === EventSource.CLOSED) {
+                        addLog('Connection closed. Checking status...', 'warning');
+                        checkStatus();
+                    }
+                }, 1000);
+            };
+        }
+
+        function checkStatus() {
+            if (!currentSessionId) return;
+
+            fetch(`/api/status/${currentSessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.finished) {
+                        if (data.error) {
+                            addLog('Error: ' + data.error, 'error');
+                        }
+                        document.getElementById('processBtn').disabled = false;
+                        document.getElementById('processBtn').querySelector('.btn-text').textContent = 'Generate README';
+                    }
+                })
+                .catch(error => {
+                    console.error('Status check error:', error);
+                });
+        }
+
+        function addLog(message, status = 'info', step = null) {
+            const logsContainer = document.getElementById('logsContainer');
+            
+            const emptyState = logsContainer.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${status}`;
+            
+            const icon = getLogIcon(status);
+            const time = new Date().toLocaleTimeString();
+            
+            logEntry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-icon">${icon}</span>
+                <span class="log-message">${escapeHtml(message)}</span>
+            `;
+            
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+
+            if (step) {
+                updateStep(step, status);
+            }
+        }
+
+        function getLogIcon(status) {
+            const icons = {
+                'info': 'ℹ️',
+                'success': '✅',
+                'warning': '⚠️',
+                'error': '❌',
+                'log': '📝'
+            };
+            return icons[status] || '📝';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStep(stepNumber, status) {
+            const stepElement = document.getElementById(`step${stepNumber}`);
+            if (!stepElement) return;
+
+            stepElement.classList.remove('active', 'completed', 'error');
+
+            if (status === 'success') {
+                stepElement.classList.add('completed');
+            } else if (status === 'error') {
+                stepElement.classList.add('error');
+            } else if (status === 'info' || status === 'log' || status === 'warning') {
+                stepElement.classList.add('active');
+                document.getElementById('stepsTimeline').classList.add('active');
+            }
+        }
+
+        function resetSteps() {
+            for (let i = 1; i <= 5; i++) {
+                const step = document.getElementById(`step${i}`);
+                step.classList.remove('active', 'completed', 'error');
+            }
+            document.getElementById('stepsTimeline').classList.remove('active');
+        }
+
+        function clearLogs() {
+            const logsContainer = document.getElementById('logsContainer');
+            logsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>Logs will appear here as processing begins...</div></div>';
+        }
+
+        function displayReadme(readmeContent) {
+            const readmeSection = document.getElementById('readmeSection');
+            const readmeContentDiv = document.getElementById('readmeContent');
+            
+            readmeSection.classList.remove('hidden');
+            
+            let html = readmeContent;
+            
+            html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, function(match, lang, code) {
+                return '<pre><code>' + escapeHtml(code.trim()) + '</code></pre>';
+            });
+            
+            html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+            html = html.replace(/^#### (.*$)/gim, '<h4>$1</h4>');
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            html = html.replace(/\*\*\*(.*?)\*\*\*/g, '<strong><em>$1</em></strong>');
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+            html = html.replace(/^\- (.*$)/gim, '<li>$1</li>');
+            html = html.replace(/^\+ (.*$)/gim, '<li>$1</li>');
+            html = html.replace(/^\* (.*$)/gim, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>\n?)+/g, function(match) {
+                return '<ul>' + match + '</ul>';
+            });
+            html = html.replace(/^---$/gim, '<hr>');
+            html = html.replace(/^\*\*\*$/gim, '<hr>');
+            html = html.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
+            
+            const paragraphs = html.split(/\n\n+/);
+            html = paragraphs.map(p => {
+                p = p.trim();
+                if (!p) return '';
+                if (/^<(h[1-6]|pre|ul|ol|hr|blockquote)/.test(p)) {
+                    return p;
+                }
+                return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+            }).join('\n');
+            
+            readmeContentDiv.innerHTML = html;
+            
+            setTimeout(() => {
+                readmeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function copyReadme() {
+            const readmeContent = document.getElementById('readmeContent');
+            const text = readmeContent.innerText || readmeContent.textContent;
+            const copyBtn = document.getElementById('copyBtn');
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = copyBtn.innerHTML;
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = '<span>✓</span><span>Copied!</span>';
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = originalHTML;
+                }, 2000);
+            }).catch(err => {
+                showNotification('Failed to copy: ' + err, 'error');
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const colors = {
+                error: '#ef4444',
+                success: '#10b981',
+                warning: '#f59e0b',
+                info: '#3b82f6'
+            };
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 18px 28px;
+                background: ${colors[type] || colors.info};
+                color: white;
+                border-radius: 16px;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+                z-index: 10000;
+                animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                font-weight: 600;
+                font-size: 15px;
+                max-width: 400px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                setTimeout(() => notification.remove(), 400);
+            }, 3000);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(120%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(120%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        document.getElementById('githubUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processRepo();
+            }
+        });
+    </script>
+</body>
+</html>
